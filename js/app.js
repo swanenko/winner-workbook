@@ -1,7 +1,7 @@
 /**
  * Winner Workbook — Template-Driven Exercise Builder
  * Fetches and parses a structured Markdown template file (default: templates/business-ideas.md),
- * renders interactive form exercises, auto-saves responses in localStorage, and exports Markdown.
+ * renders each topic as a separate accessible tab, auto-saves responses in localStorage, and exports Markdown.
  */
 (function () {
   'use strict';
@@ -9,9 +9,11 @@
   const DEFAULT_TEMPLATE_PATH = './templates/business-ideas.md';
   const STORAGE_RESPONSES_KEY = 'winner_workbook_responses_v2';
   const STORAGE_CUSTOM_TEMPLATE_KEY = 'winner_workbook_custom_template_v2';
+  const STORAGE_ACTIVE_TAB_KEY = 'winner_workbook_active_tab_v1';
 
   let activeTemplateRaw = '';
   let parsedWorkbook = null;
+  let activeTabIndex = loadActiveTabIndex();
   let responses = loadResponses();
   let saveTimer = null;
   let toastTimer = null;
@@ -20,7 +22,7 @@
   const workbookTitleEl = document.getElementById('workbookTitle');
   const workbookSubtitleEl = document.getElementById('workbookSubtitle');
   const sourceBadgeEl = document.getElementById('sourceBadge');
-  const topicNavEl = document.getElementById('topicNav');
+  const topicTabsEl = document.getElementById('topicTabs');
   const topicsContainerEl = document.getElementById('topicsContainer');
   const loadErrorEl = document.getElementById('loadError');
   const loadErrorTextEl = document.getElementById('loadErrorText');
@@ -49,6 +51,12 @@
     } catch {
       return {};
     }
+  }
+
+  function loadActiveTabIndex() {
+    const raw = localStorage.getItem(STORAGE_ACTIVE_TAB_KEY);
+    const parsed = Number.parseInt(raw || '0', 10);
+    return Number.isNaN(parsed) || parsed < 0 ? 0 : parsed;
   }
 
   function persistResponses() {
@@ -86,6 +94,33 @@
     return response.text();
   }
 
+  function stripLeadingNumber(title) {
+    return title.replace(/^\d+\.\s*/, '').trim();
+  }
+
+  function selectTab(index, focusTab = false) {
+    if (!parsedWorkbook || !parsedWorkbook.topics.length) return;
+    const maxIndex = parsedWorkbook.topics.length - 1;
+    activeTabIndex = Math.max(0, Math.min(index, maxIndex));
+    localStorage.setItem(STORAGE_ACTIVE_TAB_KEY, String(activeTabIndex));
+
+    const tabs = topicTabsEl.querySelectorAll('[role="tab"]');
+    const panels = topicsContainerEl.querySelectorAll('[role="tabpanel"]');
+
+    tabs.forEach((tab, i) => {
+      const isSelected = i === activeTabIndex;
+      tab.setAttribute('aria-selected', String(isSelected));
+      tab.tabIndex = isSelected ? 0 : -1;
+      if (isSelected && focusTab) {
+        tab.focus();
+      }
+    });
+
+    panels.forEach((panel, i) => {
+      panel.hidden = i !== activeTabIndex;
+    });
+  }
+
   function applyTemplate(markdownText, sourceLabel) {
     const parsed = window.TemplateParser.parseTemplateMarkdown(markdownText);
     if (!parsed.topics.length) {
@@ -99,42 +134,88 @@
     parsedWorkbook = parsed;
     sourceBadgeEl.textContent = `Source: ${sourceLabel}`;
 
+    if (activeTabIndex >= parsedWorkbook.topics.length) {
+      activeTabIndex = 0;
+    }
+
     renderWorkbook();
+    selectTab(activeTabIndex, false);
     updateProgress();
     return true;
   }
 
   function renderWorkbook() {
     workbookTitleEl.textContent = parsedWorkbook.title;
-    workbookSubtitleEl.textContent = parsedWorkbook.description || 'Complete each topic below.';
+    workbookSubtitleEl.textContent = parsedWorkbook.description || 'Complete each task tab below.';
     document.title = `${parsedWorkbook.title} — Winner Workbook`;
 
-    topicNavEl.innerHTML = '';
+    topicTabsEl.innerHTML = '';
     topicsContainerEl.innerHTML = '';
 
+    const totalTopics = parsedWorkbook.topics.length;
+
     parsedWorkbook.topics.forEach((topic, topicIndex) => {
-      // Topic jump link
-      const pill = document.createElement('a');
-      pill.href = `#${topic.id}`;
-      pill.className = 'topic-pill';
-      pill.dataset.topicId = topic.id;
+      const tabId = `tab-${topic.id}`;
+      const panelId = `panel-${topic.id}`;
+      const cleanTitle = stripLeadingNumber(topic.title);
+      const stepLabel = String(topicIndex + 1).padStart(2, '0');
 
-      const pillTitle = document.createElement('span');
-      pillTitle.className = 'topic-pill-title';
-      pillTitle.textContent = topic.title;
+      // Tab Button
+      const tabBtn = document.createElement('button');
+      tabBtn.type = 'button';
+      tabBtn.id = tabId;
+      tabBtn.className = 'topic-tab';
+      tabBtn.setAttribute('role', 'tab');
+      tabBtn.setAttribute('aria-controls', panelId);
+      tabBtn.setAttribute('aria-selected', 'false');
+      tabBtn.tabIndex = -1;
+      tabBtn.dataset.topicId = topic.id;
 
-      const pillCount = document.createElement('span');
-      pillCount.className = 'topic-pill-count';
-      pillCount.textContent = `0/${topic.fields.length}`;
+      const tabTopRow = document.createElement('span');
+      tabTopRow.className = 'tab-top-row';
 
-      pill.append(pillTitle, pillCount);
-      topicNavEl.appendChild(pill);
+      const tabStep = document.createElement('span');
+      tabStep.className = 'tab-step';
+      tabStep.textContent = `Task ${stepLabel}`;
 
-      // Topic card
-      const section = document.createElement('section');
-      section.id = topic.id;
-      section.className = 'topic-card';
-      section.setAttribute('aria-labelledby', `${topic.id}-heading`);
+      const tabCount = document.createElement('span');
+      tabCount.className = 'tab-count';
+      tabCount.textContent = `0/${topic.fields.length}`;
+
+      tabTopRow.append(tabStep, tabCount);
+
+      const tabTitle = document.createElement('span');
+      tabTitle.className = 'tab-title';
+      tabTitle.textContent = cleanTitle;
+
+      tabBtn.append(tabTopRow, tabTitle);
+
+      tabBtn.addEventListener('click', () => selectTab(topicIndex, false));
+      tabBtn.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          selectTab((topicIndex + 1) % totalTopics, true);
+        } else if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          selectTab((topicIndex - 1 + totalTopics) % totalTopics, true);
+        } else if (event.key === 'Home') {
+          event.preventDefault();
+          selectTab(0, true);
+        } else if (event.key === 'End') {
+          event.preventDefault();
+          selectTab(totalTopics - 1, true);
+        }
+      });
+
+      topicTabsEl.appendChild(tabBtn);
+
+      // Tab Panel
+      const panel = document.createElement('section');
+      panel.id = panelId;
+      panel.className = 'topic-panel';
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tabId);
+      panel.hidden = true;
 
       const header = document.createElement('div');
       header.className = 'topic-header';
@@ -142,12 +223,11 @@
       const headerText = document.createElement('div');
       const eyebrow = document.createElement('span');
       eyebrow.className = 'topic-eyebrow';
-      eyebrow.textContent = `Topic ${topicIndex + 1} of ${parsedWorkbook.topics.length}`;
+      eyebrow.textContent = `Task ${topicIndex + 1} of ${totalTopics}`;
 
       const heading = document.createElement('h2');
-      heading.id = `${topic.id}-heading`;
       heading.className = 'topic-title';
-      heading.textContent = topic.title;
+      heading.textContent = cleanTitle;
 
       headerText.append(eyebrow, heading);
 
@@ -164,19 +244,27 @@
       badge.textContent = `0 of ${topic.fields.length} answered`;
 
       header.append(headerText, badge);
-      section.appendChild(header);
+      panel.appendChild(header);
 
       const fieldsGrid = document.createElement('div');
       fieldsGrid.className = 'fields-grid';
 
-      topic.fields.forEach((field) => {
+      topic.fields.forEach((field, fieldIndex) => {
         const group = document.createElement('div');
         group.className = 'field-group';
 
         const label = document.createElement('label');
         label.className = 'field-label';
         label.htmlFor = field.id;
-        label.textContent = field.label;
+
+        const fieldNum = document.createElement('span');
+        fieldNum.className = 'field-number';
+        fieldNum.textContent = String(fieldIndex + 1).padStart(2, '0');
+
+        const labelText = document.createElement('span');
+        labelText.textContent = field.label;
+
+        label.append(fieldNum, labelText);
         group.appendChild(label);
 
         const savedValue = responses[field.id] || '';
@@ -239,8 +327,49 @@
         fieldsGrid.appendChild(group);
       });
 
-      section.appendChild(fieldsGrid);
-      topicsContainerEl.appendChild(section);
+      panel.appendChild(fieldsGrid);
+
+      // Step Navigation Footer
+      const panelFooter = document.createElement('div');
+      panelFooter.className = 'panel-footer';
+
+      const stepMeta = document.createElement('span');
+      stepMeta.className = 'panel-step-meta';
+      stepMeta.textContent = `Task ${topicIndex + 1} of ${totalTopics}`;
+
+      const navActions = document.createElement('div');
+      navActions.className = 'panel-nav-actions';
+
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'btn btn-secondary';
+      prevBtn.textContent = '← Previous Task';
+      prevBtn.disabled = topicIndex === 0;
+      prevBtn.addEventListener('click', () => {
+        selectTab(topicIndex - 1, false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      if (topicIndex < totalTopics - 1) {
+        nextBtn.className = 'btn btn-primary';
+        nextBtn.textContent = 'Next Task →';
+        nextBtn.addEventListener('click', () => {
+          selectTab(topicIndex + 1, false);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      } else {
+        nextBtn.className = 'btn btn-primary';
+        nextBtn.textContent = 'Export Completed Workbook';
+        nextBtn.addEventListener('click', handleExport);
+      }
+
+      navActions.append(prevBtn, nextBtn);
+      panelFooter.append(stepMeta, navActions);
+      panel.appendChild(panelFooter);
+
+      topicsContainerEl.appendChild(panel);
     });
   }
 
@@ -268,10 +397,10 @@
 
       const isComplete = topicTotal > 0 && topicFilled === topicTotal;
 
-      const pill = topicNavEl.querySelector(`[data-topic-id="${topic.id}"]`);
-      if (pill) {
-        pill.classList.toggle('complete', isComplete);
-        const countEl = pill.querySelector('.topic-pill-count');
+      const tab = topicTabsEl.querySelector(`[data-topic-id="${topic.id}"]`);
+      if (tab) {
+        tab.classList.toggle('complete', isComplete);
+        const countEl = tab.querySelector('.tab-count');
         if (countEl) countEl.textContent = `${topicFilled}/${topicTotal}`;
       }
 
@@ -343,6 +472,7 @@
     responses = {};
     persistResponses();
     renderWorkbook();
+    selectTab(activeTabIndex, false);
     updateProgress();
     showToast('All responses cleared.');
   }
@@ -367,6 +497,7 @@
         const defaultText = await fetchDefaultTemplate();
         localStorage.removeItem(STORAGE_CUSTOM_TEMPLATE_KEY);
         templateSourceInputEl.value = defaultText;
+        activeTabIndex = 0;
         applyTemplate(defaultText, 'templates/business-ideas.md');
         templateDialogEl.close();
         showToast('Reset to default templates/business-ideas.md.');
@@ -381,6 +512,7 @@
         showToast('Template source cannot be empty.');
         return;
       }
+      activeTabIndex = 0;
       if (applyTemplate(customText, 'Custom template')) {
         localStorage.setItem(STORAGE_CUSTOM_TEMPLATE_KEY, customText);
         templateDialogEl.close();
