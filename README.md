@@ -1,86 +1,50 @@
-# Winner Workbook 📓
+# Winner Workbook — Business Idea Exercise Builder
 
-An interactive, aesthetic digital workbook designed for daily momentum, focus, and mindset calibration. Built as a zero-dependency static web application hosted on **GitHub Pages**.
+A clean, standard-width web application that dynamically builds interactive exercises by parsing a templated Markdown source file (`templates/business-ideas.md`). Designed to be hosted on **GitHub Pages** with zero build steps or external dependencies.
 
 👉 **Live Site:** [https://swanenko.github.io/winner-workbook/](https://swanenko.github.io/winner-workbook/)
 
 ---
 
-## 🎯 The Exercise: Write Into the Row Continuing the Phrase
+## How It Works
 
-In personal coaching, momentum building, and high-performance psychology (such as Nathaniel Branden's sentence-completion practice), one of the most effective exercises is **phrase-completion**:
+1. On load, the app fetches and parses [`templates/business-ideas.md`](templates/business-ideas.md).
+2. It generates interactive topic sections and form fields (`textarea`, `text`, `select`) with progress tracking and `localStorage` auto-save.
+3. You can also inspect, edit, or upload a custom `.md` template directly in the browser via **Template Source**, or export your filled-out answers as a Markdown file.
 
-1. A sentence stem initiates a thought (*"When I encounter friction today, I will choose to..."*).
-2. You write your instinctive response **directly into the lined row continuing the phrase**.
-3. The lines flow across authentic ruled notebook paper, providing a calm, tactile writing experience.
+### Default Source Template (`templates/business-ideas.md`)
 
-### Preloaded Sentence Stems:
-1. **"Today, my standard of excellence is..."**
-2. **"When I encounter friction or resistance, I will choose to..."**
-3. **"One bold action that moves the needle today is..."**
-4. **"I feel most energized and unstoppable when..."**
-5. **"The limiting story I refuse to entertain today is..."**
-6. **"Tonight, I will look in the mirror and be proud because..."**
+Includes **4 Business Idea Topics** for a founder to fill out:
+1. **Problem & Target Customer**
+2. **Value Proposition & Solution**
+3. **Business Model & Revenue**
+4. **Validation & First 30 Days**
 
-You can also add custom sentence stems or choose from a bank of pre-made momentum stems with one click.
+### Template Syntax
 
----
+```markdown
+# Workbook Title
+> Short intro description shown in the header.
 
-## ✨ Features
+## 1. Topic Title
+Optional guidance paragraph for this topic.
 
-- **Authentic Lined Paper Aesthetic**: Ruled notebook lines with a subtle margin guideline, perfectly spaced to match typography line-heights.
-- **Seamless Inline Continuation**: Begin typing immediately where the sentence stem ends, with fluid wrapping across ruled rows.
-- **Automatic Browser Persistence**: Your responses auto-save to `localStorage` as you type. Revisit previous days using the integrated date picker.
-- **Print / PDF Ready**: Custom `@media print` stylesheet that strips UI buttons and formats the page into an elegant printable workbook sheet.
-- **Export to Markdown**: One-click copy or download of your session formatted in clean Markdown.
-- **4 Paper Themes**:
-  - *Classic Linen* (Warm journal cream paper)
-  - *Crisp White* (Modern clean minimal)
-  - *Night Slate* (Dark mode for evening reflection)
-  - *Sage Mint* (Calm restorative green)
-- **Zero Dependencies**: Pure HTML5, modern CSS, and vanilla ES JavaScript. Fast, lightweight, and works offline.
-
----
-
-## 🚀 Setting Up GitHub Pages
-
-This repository includes a preconfigured GitHub Actions workflow (`.github/workflows/deploy.yml`) for automated deployments.
-
-### To activate GitHub Pages on your repository:
-
-1. Push this repository to GitHub:
-   ```bash
-   git add .
-   git commit -m "feat: initial release of Winner Workbook on GitHub Pages"
-   git push -u origin main
-   ```
-2. Navigate to your repository on GitHub:
-   - Go to **Settings** > **Pages** (under "Code and automation" in the left sidebar).
-   - Under **Build and deployment** > **Source**, select **GitHub Actions**.
-3. The included GitHub Action will automatically build and publish your workbook to:
-   `https://swanenko.github.io/winner-workbook/`
-
-*(Alternatively, you can select "Deploy from a branch", choose `main` / `/ (root)`, and save.)*
-
----
-
-## 📁 Repository Structure
-
+- [textarea] Question or prompt | Example placeholder | Helpful hint
+- [text] Short single-line prompt | Placeholder | Hint
+- [select: Option A, Option B, Option C] Choose one | Select an option | Hint
 ```
+
+---
+
+## Repository Structure
+
+```text
 winner-workbook/
-├── .github/
-│   └── workflows/
-│       └── deploy.yml    # Automatic GitHub Pages deployment workflow
-├── css/
-│   └── style.css         # Lined paper grid, responsive layout, themes, print styles
-├── js/
-│   └── app.js            # Phrase continuation logic, localStorage autosave, export
-├── index.html            # Main interactive workbook worksheet
-└── README.md             # Project documentation and setup guide
+├── .github/workflows/deploy.yml   # GitHub Pages deployment workflow
+├── css/style.css                  # Responsive web app layout & print styles
+├── js/parser.js                   # Markdown template parser
+├── js/app.js                      # Exercise builder, autosave, export & template dialog
+├── templates/business-ideas.md    # Templated source file with 4 business idea topics
+├── index.html                     # Main application shell
+└── README.md                      # Documentation
 ```
-
----
-
-## 📝 License
-
-MIT License. Designed with focus for high performers and daily reflection.
