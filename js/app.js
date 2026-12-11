@@ -10,6 +10,14 @@
   const DEFAULT_TEMPLATE_PATH = './templates/business-ideas.md';
   const STORAGE_RESPONSES_KEY = 'winner_workbook_responses_v3';
   const STORAGE_CUSTOM_TEMPLATE_KEY = 'winner_workbook_custom_template_v3';
+  const STORAGE_THEME_KEY = 'winner_workbook_theme_v1';
+
+  const THEME_COLORS = {
+    light: '#2563eb',
+    dark: '#0b1120',
+    editorial: '#c2410c',
+    sage: '#15803d'
+  };
 
   let activeTemplateRaw = '';
   let parsedWorkbook = null;
@@ -23,6 +31,7 @@
   const workbookSubtitleEl = document.getElementById('workbookSubtitle');
   const sourceBadgeEl = document.getElementById('sourceBadge');
   const brandHomeLinkEl = document.getElementById('brandHomeLink');
+  const themeSelectEl = document.getElementById('themeSelect');
   const overviewBtnEl = document.getElementById('overviewBtn');
   const breadcrumbNavEl = document.getElementById('breadcrumbNav');
   const pageViewEl = document.getElementById('pageView');
@@ -600,7 +609,26 @@
     showToast('All responses cleared.');
   }
 
+  function applyTheme(themeName) {
+    const validTheme = THEME_COLORS[themeName] ? themeName : 'light';
+    document.documentElement.dataset.theme = validTheme;
+    if (themeSelectEl) {
+      themeSelectEl.value = validTheme;
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', THEME_COLORS[validTheme]);
+    }
+    localStorage.setItem(STORAGE_THEME_KEY, validTheme);
+  }
+
   function bindEvents() {
+    if (themeSelectEl) {
+      themeSelectEl.addEventListener('change', (event) => {
+        applyTheme(event.target.value);
+      });
+    }
+
     brandHomeLinkEl.addEventListener('click', (event) => {
       event.preventDefault();
       navigateToOverview(true);
@@ -660,6 +688,7 @@
   }
 
   async function init() {
+    applyTheme(localStorage.getItem(STORAGE_THEME_KEY) || 'light');
     bindEvents();
 
     const savedCustom = localStorage.getItem(STORAGE_CUSTOM_TEMPLATE_KEY);
