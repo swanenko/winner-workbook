@@ -245,30 +245,10 @@
 
       headerRight.appendChild(badge);
 
-      const grid = buildTaskCardsGrid(section, sectionIndex);
+      const grid = buildSectionTasksGrid(section, sectionIndex);
 
-      if (sectionStats.filled > 0) {
-        const infographic = buildSectionInfographic(section, sectionIndex);
-        grid.hidden = true;
-
-        const toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = 'btn btn-ghost btn-sm';
-        toggleBtn.textContent = 'Edit Tasks';
-        toggleBtn.addEventListener('click', () => {
-          const showingSummary = !infographic.hidden;
-          infographic.hidden = showingSummary;
-          grid.hidden = !showingSummary;
-          toggleBtn.textContent = showingSummary ? 'View Notes' : 'Edit Tasks';
-        });
-
-        headerRight.appendChild(toggleBtn);
-        header.append(headerCopy, headerRight);
-        sectionEl.append(header, infographic, grid);
-      } else {
-        header.append(headerCopy, headerRight);
-        sectionEl.append(header, grid);
-      }
+      header.append(headerCopy, headerRight);
+      sectionEl.append(header, grid);
 
       container.appendChild(sectionEl);
     });
@@ -276,138 +256,131 @@
     pageViewEl.appendChild(container);
   }
 
-  function buildTaskCardsGrid(section, sectionIndex) {
+  function buildSectionTasksGrid(section, sectionIndex) {
     const grid = document.createElement('div');
     grid.className = 'task-list-grid';
 
     section.tasks.forEach((task, taskIndex) => {
       const stats = getTaskStats(task);
-
-      const card = document.createElement('a');
-      card.className = `task-link-card${stats.complete ? ' complete' : ''}`;
-      card.href = buildTaskUrl(section.id, task.id);
-      card.addEventListener('click', (event) => {
-        event.preventDefault();
-        navigateToTask(section.id, task.id, true);
-      });
-
-      const top = document.createElement('div');
-
-      const cardTop = document.createElement('div');
-      cardTop.className = 'task-card-top';
-
-      const step = document.createElement('span');
-      step.className = 'task-card-step';
-      step.textContent = `Task ${sectionIndex + 1}.${taskIndex + 1}`;
-
-      const count = document.createElement('span');
-      count.className = 'task-card-count';
-      count.textContent = `${stats.filled}/${stats.total}`;
-
-      cardTop.append(step, count);
-
-      const cardTitle = document.createElement('h3');
-      cardTitle.className = 'task-card-title';
-      cardTitle.textContent = task.title;
-
-      top.append(cardTop, cardTitle);
-
-      if (task.description) {
-        const cardDesc = document.createElement('p');
-        cardDesc.className = 'task-card-desc';
-        cardDesc.textContent = task.description;
-        top.appendChild(cardDesc);
+      if (stats.complete) {
+        grid.appendChild(buildCompletedTaskCard(section, task, taskIndex));
+      } else {
+        grid.appendChild(buildIncompleteTaskCard(section, task, sectionIndex, taskIndex, stats));
       }
-
-      const cta = document.createElement('span');
-      cta.className = 'task-card-cta';
-      cta.textContent = stats.filled > 0 ? 'Continue Task →' : 'Open Task →';
-
-      card.append(top, cta);
-      grid.appendChild(card);
     });
 
     return grid;
   }
 
-  function buildSectionInfographic(section, sectionIndex) {
-    const board = document.createElement('div');
-    board.className = 'infographic-board';
-
-    section.tasks.forEach((task, taskIndex) => {
-      const group = document.createElement('article');
-      group.className = 'infographic-group';
-
-      const groupHeader = document.createElement('div');
-      groupHeader.className = 'infographic-group-header';
-
-      const groupTitleWrap = document.createElement('div');
-      const groupNum = document.createElement('span');
-      groupNum.className = 'infographic-step';
-      groupNum.textContent = `0${taskIndex + 1}`;
-
-      const groupTitle = document.createElement('h3');
-      groupTitle.className = 'infographic-group-title';
-      groupTitle.textContent = task.title;
-
-      groupTitleWrap.className = 'infographic-title-wrap';
-      groupTitleWrap.append(groupNum, groupTitle);
-
-      const stats = getTaskStats(task);
-      const editLink = document.createElement('a');
-      editLink.href = buildTaskUrl(section.id, task.id);
-      editLink.className = 'infographic-edit-link';
-      editLink.textContent = stats.filled > 0 ? 'Edit' : 'Open →';
-      editLink.addEventListener('click', (event) => {
-        event.preventDefault();
-        navigateToTask(section.id, task.id, true);
-      });
-
-      groupHeader.append(groupTitleWrap, editLink);
-      group.appendChild(groupHeader);
-
-      if (stats.filled === 0) {
-        const emptyState = document.createElement('p');
-        emptyState.className = 'infographic-empty';
-        emptyState.textContent = task.description || 'Not filled out yet.';
-        group.appendChild(emptyState);
-      } else {
-        const items = document.createElement('dl');
-        items.className = 'infographic-items';
-
-        task.fields.forEach((field) => {
-          const answer = (responses[field.id] || '').trim();
-          if (!answer) return;
-
-          const item = document.createElement('div');
-          item.className = 'infographic-item';
-
-          const dt = document.createElement('dt');
-          dt.className = 'infographic-label';
-          dt.textContent = field.shortLabel || field.label;
-
-          const dd = document.createElement('dd');
-          if (field.type === 'select') {
-            dd.className = 'infographic-pill';
-            dd.textContent = answer;
-          } else if (field.type === 'text') {
-            dd.className = 'infographic-callout';
-            dd.textContent = answer;
-          } else {
-            dd.className = 'infographic-note';
-            dd.textContent = answer;
-          }
-
-          item.append(dt, dd);
-          items.appendChild(item);
-        });
-
-        group.appendChild(items);
-      }
-      board.appendChild(group);
+  function buildIncompleteTaskCard(section, task, sectionIndex, taskIndex, stats) {
+    const card = document.createElement('a');
+    card.className = 'task-link-card';
+    card.href = buildTaskUrl(section.id, task.id);
+    card.addEventListener('click', (event) => {
+      event.preventDefault();
+      navigateToTask(section.id, task.id, true);
     });
 
-    return board;
+    const top = document.createElement('div');
+
+    const cardTop = document.createElement('div');
+    cardTop.className = 'task-card-top';
+
+    const step = document.createElement('span');
+    step.className = 'task-card-step';
+    step.textContent = `Task ${sectionIndex + 1}.${taskIndex + 1}`;
+
+    const count = document.createElement('span');
+    count.className = 'task-card-count';
+    count.textContent = `${stats.filled}/${stats.total}`;
+
+    cardTop.append(step, count);
+
+    const cardTitle = document.createElement('h3');
+    cardTitle.className = 'task-card-title';
+    cardTitle.textContent = task.title;
+
+    top.append(cardTop, cardTitle);
+
+    if (task.description) {
+      const cardDesc = document.createElement('p');
+      cardDesc.className = 'task-card-desc';
+      cardDesc.textContent = task.description;
+      top.appendChild(cardDesc);
+    }
+
+    const cta = document.createElement('span');
+    cta.className = 'task-card-cta';
+    cta.textContent = stats.filled > 0 ? 'Continue Task →' : 'Open Task →';
+
+    card.append(top, cta);
+    return card;
+  }
+
+  function buildCompletedTaskCard(section, task, taskIndex) {
+    const group = document.createElement('article');
+    group.className = 'infographic-group';
+
+    const groupHeader = document.createElement('div');
+    groupHeader.className = 'infographic-group-header';
+
+    const groupTitleWrap = document.createElement('div');
+    groupTitleWrap.className = 'infographic-title-wrap';
+
+    const groupNum = document.createElement('span');
+    groupNum.className = 'infographic-step';
+    groupNum.textContent = String(taskIndex + 1).padStart(2, '0');
+
+    const groupTitle = document.createElement('h3');
+    groupTitle.className = 'infographic-group-title';
+    groupTitle.textContent = task.title;
+
+    groupTitleWrap.append(groupNum, groupTitle);
+
+    const editLink = document.createElement('a');
+    editLink.href = buildTaskUrl(section.id, task.id);
+    editLink.className = 'infographic-edit-link';
+    editLink.textContent = 'Edit';
+    editLink.addEventListener('click', (event) => {
+      event.preventDefault();
+      navigateToTask(section.id, task.id, true);
+    });
+
+    groupHeader.append(groupTitleWrap, editLink);
+    group.appendChild(groupHeader);
+
+    const items = document.createElement('dl');
+    items.className = 'infographic-items';
+
+    task.fields.forEach((field) => {
+      const answer = (responses[field.id] || '').trim();
+      if (!answer) return;
+
+      const item = document.createElement('div');
+      item.className = 'infographic-item';
+
+      const dt = document.createElement('dt');
+      dt.className = 'infographic-label';
+      dt.textContent = field.shortLabel || field.label;
+
+      const dd = document.createElement('dd');
+      if (field.type === 'select') {
+        dd.className = 'infographic-pill';
+        dd.textContent = answer;
+      } else if (field.type === 'text') {
+        dd.className = 'infographic-callout';
+        dd.textContent = answer;
+      } else {
+        dd.className = 'infographic-note';
+        dd.textContent = answer;
+      }
+
+      item.append(dt, dd);
+      items.appendChild(item);
+    });
+
+    group.appendChild(items);
+    return group;
   }
 
   function renderTaskPage(entry) {
