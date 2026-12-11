@@ -29,6 +29,14 @@
     return String(title || '').replace(/^\d+\.\s*/, '').trim();
   }
 
+  function deriveNoteLabel(question) {
+    return String(question || '')
+      .replace(/^(what|who|which|how|where|when|why)\s+(is|are|do|does|did|will|can|would)\s+(your|the|they|this|that)\s+/i, '')
+      .replace(/[?.,!]+$/, '')
+      .trim()
+      .slice(0, 36);
+  }
+
   function parseFieldLine(rawLine, sectionIndex, taskIndex, fieldIndex) {
     const match = rawLine.match(/^-\s*\[([^\]]+)\]\s*(.+)$/);
     if (!match) return null;
@@ -54,12 +62,14 @@
     const label = parts[0] || `Exercise ${fieldIndex + 1}`;
     const placeholder = parts[1] || '';
     const hint = parts[2] || '';
+    const shortLabel = parts[3] || deriveNoteLabel(label);
 
     return {
       id: `s${sectionIndex + 1}-t${taskIndex + 1}-f${fieldIndex + 1}-${slugify(label, 'item').slice(0, 20)}`,
       type,
       options,
       label,
+      shortLabel,
       placeholder,
       hint
     };
