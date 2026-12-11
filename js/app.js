@@ -309,17 +309,18 @@
       top.appendChild(cardDesc);
     }
 
-    const cta = document.createElement('span');
-    cta.className = 'task-card-cta';
-    cta.textContent = stats.filled > 0 ? 'Continue Task →' : 'Open Task →';
-
-    card.append(top, cta);
+    card.append(top);
     return card;
   }
 
   function buildCompletedTaskCard(section, task, taskIndex) {
-    const group = document.createElement('article');
+    const group = document.createElement('a');
     group.className = 'infographic-group';
+    group.href = buildTaskUrl(section.id, task.id);
+    group.addEventListener('click', (event) => {
+      event.preventDefault();
+      navigateToTask(section.id, task.id, true);
+    });
 
     const groupHeader = document.createElement('div');
     groupHeader.className = 'infographic-group-header';
@@ -337,16 +338,11 @@
 
     groupTitleWrap.append(groupNum, groupTitle);
 
-    const editLink = document.createElement('a');
-    editLink.href = buildTaskUrl(section.id, task.id);
-    editLink.className = 'infographic-edit-link';
-    editLink.textContent = 'Edit';
-    editLink.addEventListener('click', (event) => {
-      event.preventDefault();
-      navigateToTask(section.id, task.id, true);
-    });
+    const completeBadge = document.createElement('span');
+    completeBadge.className = 'infographic-complete-badge';
+    completeBadge.textContent = '✓ Completed';
 
-    groupHeader.append(groupTitleWrap, editLink);
+    groupHeader.append(groupTitleWrap, completeBadge);
     group.appendChild(groupHeader);
 
     const items = document.createElement('dl');

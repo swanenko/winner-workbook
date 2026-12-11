@@ -670,12 +670,24 @@ a:focus-visible {
 .infographic-group {
   background: var(--bg);
   border: 1px solid var(--border-subtle);
-  border-top: 3px solid var(--primary);
+  border-top: 3px solid var(--success);
   border-radius: var(--radius-md);
   padding: 1.25rem 1.35rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.infographic-group:hover {
+  border-color: var(--primary);
+  border-top-color: var(--success);
+  background: var(--primary-soft);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
 }
 
 .infographic-group-header {
@@ -714,15 +726,15 @@ a:focus-visible {
   color: var(--text);
 }
 
-.infographic-edit-link {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--primary);
-  text-decoration: none;
-}
-
-.infographic-edit-link:hover {
-  text-decoration: underline;
+.infographic-complete-badge {
+  flex: 0 0 auto;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  white-space: nowrap;
 }
 
 .infographic-items {
