@@ -1,13 +1,18 @@
 /**
  * Template Markdown Parser
- * Parses a structured Markdown template file into workbook topics and exercise fields.
+ * Parses a structured Markdown template file into Sections -> Tasks -> Exercise Fields.
  *
  * Supported syntax:
  *   # Workbook Title
  *   > Workbook description / intro
- *   ## Topic Title
- *   Optional topic guidance paragraph(s)
+ *   ## Section Title
+ *   Optional section description
+ *   ### Task Title
+ *   Optional task guidance
  *   - [textarea|text|select: opt1, opt2] Label | Placeholder | Hint
+ *
+ * Backward-compatible fallback: if a template uses `##` directly with `- [...]` fields
+ * and no `###` tasks, each `##` is treated as a task inside a default section.
  */
 (function (global) {
   'use strict';
@@ -20,7 +25,11 @@
     return slug || fallback;
   }
 
-  function parseFieldLine(rawLine, topicIndex, fieldIndex) {
+  function stripLeadingNumber(title) {
+    return String(title || '').replace(/^\d+\.\s*/, '').trim();
+  }
+
+  function parseFieldLine(rawLine, sectionIndex, taskIndex, fieldIndex) {
     const match = rawLine.match(/^-\s*\[([^\]]+)\]\s*(.+)$/);
     if (!match) return null;
 
@@ -47,7 +56,7 @@
     const hint = parts[2] || '';
 
     return {
-      id: `topic-${topicIndex + 1}-field-${fieldIndex + 1}-${slugify(label, 'item').slice(0, 24)}`,
+      id: `s${sectionIndex + 1}-t${taskIndex + 1}-f${fieldIndex + 1}-${slugify(label, 'item').slice(0, 20)}`,
       type,
       options,
       label,
@@ -62,66 +71,120 @@
     const result = {
       title: 'Exercise Workbook',
       description: '',
-      topics: []
+      sections: []
     };
 
-    let currentTopic = null;
-    const descriptionLines = [];
-    const topicDescriptionLines = [];
+    let currentSection = null;
+    let currentTask = null;
+    const workbookDescLines = [];
+    const sectionDescLines = [];
+    const taskDescLines = [];
 
-    function flushTopicDescription() {
-      if (currentTopic && topicDescriptionLines.length > 0) {
-        currentTopic.description = topicDescriptionLines.join(' ').trim();
-        topicDescriptionLines.length = 0;
+    function flushSectionDesc() {
+      if (currentSection && sectionDescLines.length > 0) {
+        currentSection.description = sectionDescLines.join(' ').trim();
+        sectionDescLines.length = 0;
+      }
+    }
+
+    function flushTaskDesc() {
+      if (currentTask && taskDescLines.length > 0) {
+        currentTask.description = taskDescLines.join(' ').trim();
+        taskDescLines.length = 0;
       }
     }
 
     for (const rawLine of lines) {
       const line = rawLine.trim();
+      if (!line) continue;
 
-      if (!line) {
-        continue;
-      }
-
-      if (line.startsWith('# ') && !currentTopic && result.topics.length === 0) {
+      if (line.startsWith('# ') && !currentSection && result.sections.length === 0) {
         result.title = line.slice(2).trim();
         continue;
       }
 
-      if (line.startsWith('> ') && !currentTopic) {
-        descriptionLines.push(line.slice(2).trim());
+      if (line.startsWith('> ') && !currentSection) {
+        workbookDescLines.push(line.slice(2).trim());
         continue;
       }
 
       if (line.startsWith('## ')) {
-        flushTopicDescription();
-        const topicTitle = line.slice(3).trim();
-        currentTopic = {
-          id: `topic-${result.topics.length + 1}-${slugify(topicTitle, 'section').slice(0, 24)}`,
-          title: topicTitle,
+        flushTaskDesc();
+        flushSectionDesc();
+        const rawTitle = line.slice(3).trim();
+        const sectionTitle = stripLeadingNumber(rawTitle);
+        currentSection = {
+          id: `s${result.sections.length + 1}-${slugify(sectionTitle, 'section').slice(0, 24)}`,
+          title: sectionTitle,
+          rawTitle,
           description: '',
-          fields: []
+          tasks: []
         };
-        result.topics.push(currentTopic);
+        currentTask = null;
+        result.sections.push(currentSection);
         continue;
       }
 
-      if (currentTopic && line.startsWith('- [')) {
-        flushTopicDescription();
-        const field = parseFieldLine(line, result.topics.length - 1, currentTopic.fields.length);
+      if (line.startsWith('### ')) {
+        flushTaskDesc();
+        flushSectionDesc();
+        if (!currentSection) {
+          currentSection = {
+            id: 's1-general',
+            title: 'Exercises',
+            rawTitle: 'Exercises',
+            description: '',
+            tasks: []
+          };
+          result.sections.push(currentSection);
+        }
+        const rawTaskTitle = line.slice(4).trim();
+        const taskTitle = stripLeadingNumber(rawTaskTitle);
+        currentTask = {
+          id: `t${currentSection.tasks.length + 1}-${slugify(taskTitle, 'task').slice(0, 24)}`,
+          title: taskTitle,
+          description: '',
+          fields: []
+        };
+        currentSection.tasks.push(currentTask);
+        continue;
+      }
+
+      if (currentSection && line.startsWith('- [')) {
+        flushSectionDesc();
+        flushTaskDesc();
+
+        if (!currentTask) {
+          // Fallback: fields directly under `##` without `###`
+          currentTask = {
+            id: `t1-${slugify(currentSection.title, 'task').slice(0, 24)}`,
+            title: currentSection.title,
+            description: currentSection.description,
+            fields: []
+          };
+          currentSection.description = '';
+          currentSection.tasks.push(currentTask);
+        }
+
+        const sectionIdx = result.sections.length - 1;
+        const taskIdx = currentSection.tasks.length - 1;
+        const field = parseFieldLine(line, sectionIdx, taskIdx, currentTask.fields.length);
         if (field) {
-          currentTopic.fields.push(field);
+          currentTask.fields.push(field);
         }
         continue;
       }
 
-      if (currentTopic && currentTopic.fields.length === 0) {
-        topicDescriptionLines.push(line);
+      if (currentTask && currentTask.fields.length === 0) {
+        taskDescLines.push(line);
+      } else if (currentSection && currentSection.tasks.length === 0) {
+        sectionDescLines.push(line);
       }
     }
 
-    flushTopicDescription();
-    result.description = descriptionLines.join(' ').trim();
+    flushTaskDesc();
+    flushSectionDesc();
+    result.description = workbookDescLines.join(' ').trim();
 
     return result;
   }

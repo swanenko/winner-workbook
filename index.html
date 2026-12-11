@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Winner Workbook — Template-driven interactive exercise builder parsed from Markdown source files.">
+  <meta name="description" content="Winner Workbook — Template-driven multi-page exercise builder parsed from Markdown source files.">
   <meta name="theme-color" content="#2563eb">
   <title>Winner Workbook — Business Idea Exercise Builder</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
   <div class="app-shell">
     <header class="app-header">
       <div class="header-inner">
         <div class="brand">
-          <div class="brand-mark" aria-hidden="true">W</div>
+          <a href="./" id="brandHomeLink" class="brand-mark" aria-label="Go to all sections">W</a>
           <div class="brand-copy">
             <h1 id="workbookTitle">Business Idea Builder</h1>
             <p id="workbookSubtitle" class="brand-subtitle">Loading template…</p>
@@ -25,6 +25,9 @@
         </div>
 
         <div class="header-actions">
+          <button id="overviewBtn" class="btn btn-secondary" type="button" hidden>
+            All Sections
+          </button>
           <button id="templateBtn" class="btn btn-secondary" type="button">
             Template Source
           </button>
@@ -43,7 +46,7 @@
       <div class="status-bar">
         <div class="progress-wrap">
           <span id="progressText" class="progress-text">0 of 0 completed (0%)</span>
-          <div class="progress-track" role="progressbar" aria-label="Exercise completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-track" role="progressbar" aria-label="Overall workbook completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <div id="progressFill" class="progress-fill"></div>
           </div>
         </div>
@@ -58,20 +61,19 @@
       </div>
     </header>
 
-    <main class="main-content">
+    <main id="mainContent" class="main-content">
       <div id="loadError" class="alert-banner" hidden role="alert">
         <p id="loadErrorText"></p>
       </div>
 
-      <div id="topicTabs" class="topic-tabs" role="tablist" aria-label="Business idea tasks">
-        <!-- Populated dynamically from parsed template -->
-      </div>
+      <nav id="breadcrumbNav" class="breadcrumb-nav" aria-label="Breadcrumb" hidden>
+        <!-- Populated on individual task pages -->
+      </nav>
 
-      <form id="workbookForm" class="workbook-form" aria-labelledby="workbookTitle" novalidate>
-        <div id="topicsContainer" class="topics-container">
-          <!-- Parsed topic tabpanels rendered here -->
-        </div>
-      </form>
+      <!-- Page View Container (renders either Overview of Sections or a single Task Page) -->
+      <div id="pageView" class="page-view">
+        <!-- Rendered dynamically by app.js -->
+      </div>
     </main>
 
     <footer class="app-footer">
@@ -87,7 +89,7 @@
     <div class="dialog-header">
       <div>
         <h2 id="dialogTitle">Template Source (.md)</h2>
-        <p class="dialog-subtitle">Edit or upload a Markdown template to rebuild the exercises dynamically.</p>
+        <p class="dialog-subtitle">Edit or upload a Markdown template to rebuild sections and task pages dynamically.</p>
       </div>
       <form method="dialog">
         <button class="btn btn-ghost" value="close" aria-label="Close dialog">Close</button>
@@ -108,7 +110,7 @@
       <label for="templateSourceInput" class="field-label">Markdown Template Source</label>
       <textarea id="templateSourceInput" class="template-textarea" rows="16" spellcheck="false"></textarea>
       <p class="field-hint">
-        Syntax: <code># Title</code>, <code>&gt; Description</code>, <code>## Topic</code>, and <code>- [textarea|text|select: a, b] Label | Placeholder | Hint</code>.
+        Syntax: <code># Title</code>, <code>&gt; Description</code>, <code>## Section</code>, <code>### Task</code>, and <code>- [textarea|text|select: a, b] Label | Placeholder | Hint</code>.
       </p>
     </div>
 
@@ -116,13 +118,13 @@
       <form method="dialog">
         <button class="btn btn-secondary" value="cancel">Cancel</button>
       </form>
-      <button id="applyTemplateBtn" class="btn btn-primary" type="button">Apply &amp; Rebuild Exercises</button>
+      <button id="applyTemplateBtn" class="btn btn-primary" type="button">Apply &amp; Rebuild Workbook</button>
     </div>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="js/parser.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/parser.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>
