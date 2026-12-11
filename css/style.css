@@ -783,6 +783,13 @@ a:focus-visible {
   border: 1px solid var(--primary-border);
 }
 
+.infographic-empty {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
 .task-link-card {
   display: flex;
   flex-direction: column;

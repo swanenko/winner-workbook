@@ -247,7 +247,7 @@
 
       const grid = buildTaskCardsGrid(section, sectionIndex);
 
-      if (sectionStats.complete) {
+      if (sectionStats.filled > 0) {
         const infographic = buildSectionInfographic(section, sectionIndex);
         grid.hidden = true;
 
@@ -353,10 +353,11 @@
       groupTitleWrap.className = 'infographic-title-wrap';
       groupTitleWrap.append(groupNum, groupTitle);
 
+      const stats = getTaskStats(task);
       const editLink = document.createElement('a');
       editLink.href = buildTaskUrl(section.id, task.id);
       editLink.className = 'infographic-edit-link';
-      editLink.textContent = 'Edit';
+      editLink.textContent = stats.filled > 0 ? 'Edit' : 'Open →';
       editLink.addEventListener('click', (event) => {
         event.preventDefault();
         navigateToTask(section.id, task.id, true);
@@ -365,37 +366,44 @@
       groupHeader.append(groupTitleWrap, editLink);
       group.appendChild(groupHeader);
 
-      const items = document.createElement('dl');
-      items.className = 'infographic-items';
+      if (stats.filled === 0) {
+        const emptyState = document.createElement('p');
+        emptyState.className = 'infographic-empty';
+        emptyState.textContent = task.description || 'Not filled out yet.';
+        group.appendChild(emptyState);
+      } else {
+        const items = document.createElement('dl');
+        items.className = 'infographic-items';
 
-      task.fields.forEach((field) => {
-        const answer = (responses[field.id] || '').trim();
-        if (!answer) return;
+        task.fields.forEach((field) => {
+          const answer = (responses[field.id] || '').trim();
+          if (!answer) return;
 
-        const item = document.createElement('div');
-        item.className = 'infographic-item';
+          const item = document.createElement('div');
+          item.className = 'infographic-item';
 
-        const dt = document.createElement('dt');
-        dt.className = 'infographic-label';
-        dt.textContent = field.shortLabel || field.label;
+          const dt = document.createElement('dt');
+          dt.className = 'infographic-label';
+          dt.textContent = field.shortLabel || field.label;
 
-        const dd = document.createElement('dd');
-        if (field.type === 'select') {
-          dd.className = 'infographic-pill';
-          dd.textContent = answer;
-        } else if (field.type === 'text') {
-          dd.className = 'infographic-callout';
-          dd.textContent = answer;
-        } else {
-          dd.className = 'infographic-note';
-          dd.textContent = answer;
-        }
+          const dd = document.createElement('dd');
+          if (field.type === 'select') {
+            dd.className = 'infographic-pill';
+            dd.textContent = answer;
+          } else if (field.type === 'text') {
+            dd.className = 'infographic-callout';
+            dd.textContent = answer;
+          } else {
+            dd.className = 'infographic-note';
+            dd.textContent = answer;
+          }
 
-        item.append(dt, dd);
-        items.appendChild(item);
-      });
+          item.append(dt, dd);
+          items.appendChild(item);
+        });
 
-      group.appendChild(items);
+        group.appendChild(items);
+      }
       board.appendChild(group);
     });
 
