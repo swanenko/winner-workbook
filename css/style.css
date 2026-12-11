@@ -1,0 +1,791 @@
+/* ==========================================================================
+   Winner Workbook - Stylesheet
+   Modern, responsive, authentic ruled-notebook workbook aesthetic
+   ========================================================================== */
+
+:root {
+  /* Fonts */
+  --font-serif: "Playfair Display", "Georgia", "Cambria", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", "Fira Code", Menlo, monospace;
+  --font-hand: "Caveat", "Indie Flower", "Brush Script MT", cursive;
+
+  /* Classic Linen Theme (Default) */
+  --bg-app: #f4efe6;
+  --bg-paper: #fffdf9;
+  --text-primary: #242220;
+  --text-secondary: #6e6862;
+  --text-muted: #9e968d;
+  --accent-color: #b8621b;
+  --accent-hover: #9c4f11;
+  --accent-light: #faebd7;
+  --accent-glow: rgba(184, 98, 27, 0.15);
+  
+  /* Lined Paper Metrics */
+  --line-height: 38px;
+  --line-color: rgba(60, 50, 40, 0.13);
+  --line-color-active: rgba(184, 98, 27, 0.35);
+  --margin-line-color: rgba(220, 80, 80, 0.25);
+  --border-card: rgba(60, 50, 40, 0.08);
+  --shadow-paper: 0 4px 20px rgba(45, 35, 25, 0.08), 0 1px 3px rgba(45, 35, 25, 0.04);
+  --shadow-hover: 0 8px 30px rgba(45, 35, 25, 0.12), 0 2px 6px rgba(45, 35, 25, 0.06);
+
+  /* Status Colors */
+  --color-success: #2e7d32;
+  --color-success-bg: #edf7ed;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+}
+
+/* Theme: Slate / Night */
+[data-theme="slate"] {
+  --bg-app: #15181e;
+  --bg-paper: #1c212a;
+  --text-primary: #e6ebf2;
+  --text-secondary: #9aa3b2;
+  --text-muted: #5e6878;
+  --accent-color: #e59546;
+  --accent-hover: #fca75a;
+  --accent-light: #2d261e;
+  --accent-glow: rgba(229, 149, 70, 0.2);
+  --line-color: rgba(255, 255, 255, 0.08);
+  --line-color-active: rgba(229, 149, 70, 0.4);
+  --margin-line-color: rgba(235, 100, 100, 0.25);
+  --border-card: rgba(255, 255, 255, 0.06);
+  --shadow-paper: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* Theme: Clean White */
+[data-theme="clean"] {
+  --bg-app: #f5f6f8;
+  --bg-paper: #ffffff;
+  --text-primary: #1a1a1a;
+  --text-secondary: #5f6368;
+  --text-muted: #9aa0a6;
+  --accent-color: #1a73e8;
+  --accent-hover: #1557b0;
+  --accent-light: #e8f0fe;
+  --accent-glow: rgba(26, 115, 232, 0.15);
+  --line-color: rgba(0, 0, 0, 0.09);
+  --line-color-active: rgba(26, 115, 232, 0.3);
+  --margin-line-color: rgba(234, 67, 53, 0.25);
+  --border-card: rgba(0, 0, 0, 0.08);
+  --shadow-paper: 0 4px 18px rgba(0, 0, 0, 0.06);
+}
+
+/* Theme: Sage Mint */
+[data-theme="sage"] {
+  --bg-app: #e8eee7;
+  --bg-paper: #f4f8f3;
+  --text-primary: #1f2e24;
+  --text-secondary: #4a5d50;
+  --text-muted: #7d9183;
+  --accent-color: #2e6945;
+  --accent-hover: #1f472e;
+  --accent-light: #dcedde;
+  --accent-glow: rgba(46, 105, 69, 0.15);
+  --line-color: rgba(46, 105, 69, 0.12);
+  --line-color-active: rgba(46, 105, 69, 0.35);
+  --margin-line-color: rgba(180, 70, 70, 0.25);
+  --border-card: rgba(46, 105, 69, 0.1);
+  --shadow-paper: 0 4px 20px rgba(30, 50, 35, 0.07);
+}
+
+/* Reset & Box Sizing */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 1.5rem 1rem 3rem 1rem;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Container */
+.app-container {
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Header & Navigation */
+.header-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background: var(--bg-paper);
+  padding: 1.25rem 1.75rem;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-paper);
+  border: 1px solid var(--border-card);
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.brand-section {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(135deg, var(--accent-color), var(--accent-hover));
+  color: #ffffff;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  box-shadow: 0 2px 8px var(--accent-glow);
+}
+
+.brand-titles h1 {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.brand-titles .tagline {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-card);
+  background: var(--bg-paper);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.btn:hover {
+  background: var(--accent-light);
+  color: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+.btn-primary {
+  background: var(--accent-color);
+  color: #ffffff;
+  border-color: var(--accent-color);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  color: #ffffff;
+}
+
+.btn-icon-only {
+  padding: 0.5rem;
+  border-radius: var(--radius-sm);
+}
+
+/* Select theme dropdown */
+.theme-select {
+  padding: 0.45rem 0.65rem;
+  font-size: 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-card);
+  background: var(--bg-paper);
+  color: var(--text-primary);
+  cursor: pointer;
+  outline: none;
+}
+
+/* Date & Progress Bar Row */
+.header-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-card);
+  font-size: 0.875rem;
+}
+
+.date-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.date-picker {
+  border: 1px solid var(--border-card);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.875rem;
+  padding: 0.2rem 0.4rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.progress-container {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  max-width: 320px;
+}
+
+.progress-text {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.progress-bar-bg {
+  flex: 1;
+  height: 8px;
+  background: var(--border-card);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent-color), var(--color-success));
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+/* Autosave Badge */
+.save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  transition: color 0.2s ease;
+}
+
+.save-status.saved {
+  color: var(--color-success);
+}
+
+.save-status.saving {
+  color: var(--accent-color);
+}
+
+.save-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+/* ==========================================================================
+   Workbook Paper Worksheet
+   ========================================================================== */
+
+.workbook-sheet {
+  background: var(--bg-paper);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-paper);
+  border: 1px solid var(--border-card);
+  position: relative;
+  overflow: hidden;
+  padding: 2.5rem 2.5rem;
+  transition: box-shadow 0.2s ease;
+}
+
+/* Margin guideline on the left of paper */
+.workbook-sheet::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 60px;
+  width: 2px;
+  background: var(--margin-line-color);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .workbook-sheet {
+    padding: 1.5rem 1.25rem;
+  }
+  .workbook-sheet::before {
+    left: 28px;
+  }
+}
+
+/* Exercise Instructions Banner */
+.sheet-intro {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--border-card);
+  padding-left: 2rem;
+}
+
+.sheet-intro h2 {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.sheet-intro p {
+  font-size: 0.925rem;
+  color: var(--text-secondary);
+}
+
+/* Exercise List */
+.exercise-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* Individual Exercise Item */
+.exercise-item {
+  position: relative;
+  padding-left: 2rem;
+  transition: transform 0.2s ease;
+}
+
+.exercise-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.exercise-badge {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-color);
+  background: var(--accent-light);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.05em;
+}
+
+.exercise-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  opacity: 0.4;
+  transition: opacity 0.2s ease;
+}
+
+.exercise-item:hover .exercise-actions,
+.exercise-item:focus-within .exercise-actions {
+  opacity: 1;
+}
+
+.btn-item-action {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  transition: all 0.15s ease;
+}
+
+.btn-item-action:hover {
+  color: var(--accent-color);
+  background: var(--accent-light);
+}
+
+.btn-item-delete:hover {
+  color: #dc3545;
+  background: rgba(220, 53, 69, 0.1);
+}
+
+/* ==========================================================================
+   Ruled Notebook Lines & Sentence-Continuation Input
+   ========================================================================== */
+
+.lined-exercise-block {
+  position: relative;
+  width: 100%;
+  line-height: var(--line-height);
+  font-size: 1.0625rem;
+  
+  /* Lined paper effect: crisp baseline rule repeating exactly every --line-height */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent calc(var(--line-height) - 1.5px),
+    var(--line-color) calc(var(--line-height) - 1.5px),
+    var(--line-color) var(--line-height)
+  );
+  background-attachment: local;
+  min-height: calc(var(--line-height) * 2);
+  padding-bottom: 4px;
+  transition: background-image 0.2s ease;
+}
+
+.exercise-item:focus-within .lined-exercise-block {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent calc(var(--line-height) - 1.5px),
+    var(--line-color-active) calc(var(--line-height) - 1.5px),
+    var(--line-color-active) var(--line-height)
+  );
+}
+
+/* Phrase Stem: Highlighted beginning of the phrase */
+.phrase-stem {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--text-primary);
+  display: inline;
+  margin-right: 0.4rem;
+  user-select: none;
+  position: relative;
+  vertical-align: baseline;
+}
+
+.phrase-stem::after {
+  content: "";
+  display: inline-block;
+  width: 4px;
+}
+
+/* Interactive continuation text area */
+.phrase-input {
+  display: inline;
+  min-width: 140px;
+  outline: none;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1.05rem;
+  word-break: break-word;
+  white-space: pre-wrap;
+  caret-color: var(--accent-color);
+  vertical-align: baseline;
+  position: relative;
+}
+
+/* Custom placeholder when empty */
+.phrase-input:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-muted);
+  font-style: italic;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  pointer-events: none;
+  display: inline-block;
+}
+
+.phrase-input:focus:empty::before {
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+/* Word count and completion tag */
+.exercise-meta {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.status-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--color-success);
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(2px);
+  transition: all 0.2s ease;
+}
+
+.status-check.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Add New Exercise Prompt Section
+   ========================================================================== */
+
+.add-exercise-section {
+  margin-top: 1.5rem;
+  padding-left: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.prompt-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  width: 100%;
+}
+
+.suggestion-chip {
+  background: var(--accent-light);
+  color: var(--accent-color);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.suggestion-chip:hover {
+  border-color: var(--accent-color);
+  transform: translateY(-1px);
+}
+
+/* Footer & Attribution */
+.footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.footer-links a {
+  color: var(--accent-color);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
+}
+
+/* Modal for Prompts & Data */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  padding: 1rem;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-content {
+  background: var(--bg-paper);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  width: 100%;
+  max-width: 500px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-card);
+  transform: translateY(10px);
+  transition: transform 0.2s ease;
+}
+
+.modal-overlay.active .modal-content {
+  transform: translateY(0);
+}
+
+.modal-title {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  margin-bottom: 0.75rem;
+  color: var(--text-primary);
+}
+
+.modal-body {
+  margin-bottom: 1.25rem;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+.modal-input {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-card);
+  background: var(--bg-app);
+  color: var(--text-primary);
+  margin-top: 0.5rem;
+  outline: none;
+}
+
+.modal-input:focus {
+  border-color: var(--accent-color);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  background: var(--text-primary);
+  color: var(--bg-paper);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1100;
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Print Optimization (@media print)
+   ========================================================================== */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+  }
+
+  .header-bar,
+  .footer-bar,
+  .add-exercise-section,
+  .exercise-actions,
+  .exercise-meta,
+  .modal-overlay,
+  .toast,
+  .theme-select,
+  .btn {
+    display: none !important;
+  }
+
+  .app-container {
+    max-width: 100% !important;
+  }
+
+  .workbook-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 1.5cm 1.5cm !important;
+    border-radius: 0 !important;
+  }
+
+  .workbook-sheet::before {
+    left: 2cm !important;
+    background: #e09999 !important;
+  }
+
+  .lined-exercise-block {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent calc(var(--line-height) - 1px),
+      #cccccc calc(var(--line-height) - 1px),
+      #cccccc var(--line-height)
+    ) !important;
+  }
+
+  .phrase-stem {
+    color: #000000 !important;
+    font-weight: 700 !important;
+  }
+
+  .phrase-input {
+    color: #000000 !important;
+  }
+
+  .phrase-input:empty::before {
+    display: none !important;
+  }
+
+  .exercise-item {
+    page-break-inside: avoid;
+    margin-bottom: 2rem !important;
+  }
+}

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Winner Workbook - Interactive digital workbook exercise to write directly into ruled rows continuing the phrase.">
+  <meta name="theme-color" content="#b8621b">
+  <title>Winner Workbook — Daily Phrase Continuation</title>
+  
+  <!-- Typography Preconnect -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Header Navigation & Controls -->
+    <header class="header-bar" role="banner">
+      <div class="header-top">
+        <div class="brand-section">
+          <div class="brand-icon" aria-hidden="true">W</div>
+          <div class="brand-titles">
+            <h1>Winner Workbook</h1>
+            <p class="tagline">Daily Phrase Continuation & Momentum Exercises</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <select id="themeSelect" class="theme-select" aria-label="Select paper style">
+            <option value="linen">Classic Linen Paper</option>
+            <option value="clean">Crisp White</option>
+            <option value="slate">Night Slate</option>
+            <option value="sage">Sage Mint</option>
+          </select>
+
+          <button id="addPromptBtn" class="btn btn-primary" type="button" title="Add a new custom phrase starter">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Add Phrase
+          </button>
+
+          <button id="exportBtn" class="btn" type="button" title="Export or copy entries to clipboard">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+            Export
+          </button>
+
+          <button id="printBtn" class="btn" type="button" title="Print or save as PDF workbook">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Print / PDF
+          </button>
+
+          <button id="resetBtn" class="btn btn-icon-only" type="button" title="Reset entries for this date" aria-label="Reset entries">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-sub">
+        <div class="date-indicator">
+          <span>Date:</span>
+          <input type="date" id="datePicker" class="date-picker" aria-label="Select workbook date">
+        </div>
+
+        <div class="progress-container">
+          <span id="progressText" class="progress-text">0 of 6 completed (0%)</span>
+          <div class="progress-bar-bg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="progressBarFill" class="progress-bar-fill"></div>
+          </div>
+        </div>
+
+        <div id="saveStatus" class="save-status saved">
+          <span class="save-dot"></span> Saved to browser
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Lined Paper Worksheet -->
+    <main class="workbook-sheet" role="main">
+      <div class="sheet-intro">
+        <h2>Sentence-Completion Worksheet</h2>
+        <p>Write directly into each ruled line continuing the phrase. Write quickly without over-editing — let your true instincts and conviction finish each line.</p>
+      </div>
+
+      <!-- Exercise List -->
+      <section id="exerciseList" class="exercise-list" aria-label="Sentence stem exercises">
+        <!-- Rendered dynamically by app.js -->
+      </section>
+
+      <!-- Add / Quick Suggestions Area -->
+      <section class="add-exercise-section" aria-label="Add exercises">
+        <p style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); width: 100%;">
+          Looking for inspiration? Click any stem below to add it to your worksheet:
+        </p>
+        <div id="promptSuggestions" class="prompt-suggestions">
+          <!-- Suggestion chips rendered dynamically -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-bar" role="contentinfo">
+      <div>Winner Workbook &bull; Designed for daily clarity and peak performance.</div>
+      <div class="footer-links">
+        <span>Auto-saved locally</span>
+        <span>&bull;</span>
+        <a href="https://github.com/swanenko/winner-workbook" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Custom Prompt Modal -->
+  <div id="customModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <h3 id="modalTitle" class="modal-title">New Phrase Starter</h3>
+      <p class="modal-body">Enter the beginning phrase stem. You will continue writing from this prompt directly on the ruled lines.</p>
+      <input type="text" id="customPromptInput" class="modal-input" placeholder="e.g., My priority before noon is...">
+      <div class="modal-actions" style="margin-top: 1.25rem;">
+        <button id="cancelModalBtn" class="btn" type="button">Cancel</button>
+        <button id="confirmModalBtn" class="btn btn-primary" type="button">Add to Worksheet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="js/app.js"></script>
+</body>
+</html>
