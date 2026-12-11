@@ -31,8 +31,10 @@
   const workbookSubtitleEl = document.getElementById('workbookSubtitle');
   const sourceBadgeEl = document.getElementById('sourceBadge');
   const brandHomeLinkEl = document.getElementById('brandHomeLink');
-  const themeSelectEl = document.getElementById('themeSelect');
-  const overviewBtnEl = document.getElementById('overviewBtn');
+  const overviewLinkEl = document.getElementById('overviewLink');
+  const settingsBtnEl = document.getElementById('settingsBtn');
+  const settingsMenuEl = document.getElementById('settingsMenu');
+  const themeOptionEls = document.querySelectorAll('.theme-option[data-theme-choice]');
   const breadcrumbNavEl = document.getElementById('breadcrumbNav');
   const pageViewEl = document.getElementById('pageView');
   const loadErrorEl = document.getElementById('loadError');
@@ -194,7 +196,7 @@
   }
 
   function renderOverviewPage() {
-    overviewBtnEl.hidden = true;
+    overviewLinkEl.hidden = true;
     breadcrumbNavEl.hidden = true;
     document.title = `${parsedWorkbook.title} — All Sections`;
 
@@ -300,7 +302,7 @@
     const { section, task, sectionIndex, taskIndex, globalIndex } = entry;
     const stats = getTaskStats(task);
 
-    overviewBtnEl.hidden = false;
+    overviewLinkEl.hidden = false;
     breadcrumbNavEl.hidden = false;
     document.title = `${task.title} — ${parsedWorkbook.title}`;
 
@@ -612,9 +614,9 @@
   function applyTheme(themeName) {
     const validTheme = THEME_COLORS[themeName] ? themeName : 'light';
     document.documentElement.dataset.theme = validTheme;
-    if (themeSelectEl) {
-      themeSelectEl.value = validTheme;
-    }
+    themeOptionEls.forEach((btn) => {
+      btn.setAttribute('aria-checked', String(btn.dataset.themeChoice === validTheme));
+    });
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
       metaTheme.setAttribute('content', THEME_COLORS[validTheme]);
@@ -622,25 +624,52 @@
     localStorage.setItem(STORAGE_THEME_KEY, validTheme);
   }
 
+  function setSettingsOpen(isOpen) {
+    settingsMenuEl.hidden = !isOpen;
+    settingsBtnEl.setAttribute('aria-expanded', String(isOpen));
+  }
+
   function bindEvents() {
-    if (themeSelectEl) {
-      themeSelectEl.addEventListener('change', (event) => {
-        applyTheme(event.target.value);
+    settingsBtnEl.addEventListener('click', (event) => {
+      event.stopPropagation();
+      setSettingsOpen(settingsMenuEl.hidden);
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!settingsMenuEl.hidden && !settingsMenuEl.contains(event.target) && event.target !== settingsBtnEl) {
+        setSettingsOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !settingsMenuEl.hidden) {
+        setSettingsOpen(false);
+        settingsBtnEl.focus();
+      }
+    });
+
+    themeOptionEls.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyTheme(btn.dataset.themeChoice);
       });
-    }
+    });
 
     brandHomeLinkEl.addEventListener('click', (event) => {
       event.preventDefault();
       navigateToOverview(true);
     });
 
-    overviewBtnEl.addEventListener('click', () => navigateToOverview(true));
+    overviewLinkEl.addEventListener('click', (event) => {
+      event.preventDefault();
+      navigateToOverview(true);
+    });
 
     window.addEventListener('popstate', () => {
       renderCurrentRoute();
     });
 
     templateBtnEl.addEventListener('click', () => {
+      setSettingsOpen(false);
       templateSourceInputEl.value = activeTemplateRaw;
       templateDialogEl.showModal();
     });
@@ -682,9 +711,18 @@
       }
     });
 
-    exportBtnEl.addEventListener('click', handleExport);
-    printBtnEl.addEventListener('click', () => window.print());
-    clearBtnEl.addEventListener('click', handleClear);
+    exportBtnEl.addEventListener('click', () => {
+      setSettingsOpen(false);
+      handleExport();
+    });
+    printBtnEl.addEventListener('click', () => {
+      setSettingsOpen(false);
+      window.print();
+    });
+    clearBtnEl.addEventListener('click', () => {
+      setSettingsOpen(false);
+      handleClear();
+    });
   }
 
   async function init() {

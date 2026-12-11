@@ -10,10 +10,69 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
   <div class="app-shell">
+    <!-- Top Bar: Back to All Sections (top-left) & Settings (top-right) -->
+    <div class="top-utility-bar">
+      <div class="top-left-slot">
+        <a href="./" id="overviewLink" class="back-link" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          All Sections
+        </a>
+      </div>
+
+      <div class="settings-wrapper">
+        <button id="settingsBtn" class="btn btn-secondary" type="button" aria-expanded="false" aria-controls="settingsMenu" aria-haspopup="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          Settings
+        </button>
+
+        <div id="settingsMenu" class="settings-menu" hidden>
+          <div class="settings-section">
+            <span class="settings-label">Color Theme</span>
+            <div class="theme-options" role="radiogroup" aria-label="Color theme">
+              <button type="button" class="theme-option" data-theme-choice="light" role="radio" aria-checked="true">
+                <span class="theme-swatch swatch-light" aria-hidden="true"></span>
+                Studio Light
+              </button>
+              <button type="button" class="theme-option" data-theme-choice="dark" role="radio" aria-checked="false">
+                <span class="theme-swatch swatch-dark" aria-hidden="true"></span>
+                Midnight Dark
+              </button>
+              <button type="button" class="theme-option" data-theme-choice="editorial" role="radio" aria-checked="false">
+                <span class="theme-swatch swatch-editorial" aria-hidden="true"></span>
+                Warm Editorial
+              </button>
+              <button type="button" class="theme-option" data-theme-choice="sage" role="radio" aria-checked="false">
+                <span class="theme-swatch swatch-sage" aria-hidden="true"></span>
+                Forest Sage
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-divider"></div>
+
+          <div class="settings-section settings-actions">
+            <button id="templateBtn" class="menu-item" type="button">
+              Template Source (.md)
+            </button>
+            <button id="exportBtn" class="menu-item" type="button">
+              Export Markdown
+            </button>
+            <button id="printBtn" class="menu-item" type="button">
+              Print / PDF
+            </button>
+            <div class="settings-divider"></div>
+            <button id="clearBtn" class="menu-item menu-item-danger" type="button">
+              Clear All Responses
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <header class="app-header">
       <div class="header-inner">
         <div class="brand">
@@ -22,30 +81,6 @@
             <h1 id="workbookTitle">Business Idea Builder</h1>
             <p id="workbookSubtitle" class="brand-subtitle">Loading template…</p>
           </div>
-        </div>
-
-        <div class="header-actions">
-          <select id="themeSelect" class="theme-select" aria-label="Color theme">
-            <option value="light">Studio Light</option>
-            <option value="dark">Midnight Dark</option>
-            <option value="editorial">Warm Editorial</option>
-            <option value="sage">Forest Sage</option>
-          </select>
-          <button id="overviewBtn" class="btn btn-secondary" type="button" hidden>
-            All Sections
-          </button>
-          <button id="templateBtn" class="btn btn-secondary" type="button">
-            Template Source
-          </button>
-          <button id="exportBtn" class="btn btn-secondary" type="button">
-            Export Markdown
-          </button>
-          <button id="printBtn" class="btn btn-secondary" type="button">
-            Print / PDF
-          </button>
-          <button id="clearBtn" class="btn btn-ghost" type="button">
-            Clear All
-          </button>
         </div>
       </div>
 
@@ -130,7 +165,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="js/parser.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/parser.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>
